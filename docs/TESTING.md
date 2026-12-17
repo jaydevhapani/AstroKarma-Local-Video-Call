@@ -2,7 +2,7 @@
 
 Last full run: 17 December 2026, release APK 1.0.0.
 
-> **Run on two physical phones**: Motorola edge 70 pro (Android 17) as host, Samsung SM-M166P (Android 16) as client, connected through the Motorola's own hotspot, without a router. Sound, sideways orientation and headsets still need a person; see the list at the end.
+> **Run on two physical phones**: Motorola edge 70 pro (Android 17) as host, Samsung SM-M166P (Android 16) as client, connected through the Motorola's own hotspot, without a router. Sound was checked by ear. What is still open is listed at the end.
 
 ## Summary
 
@@ -27,9 +27,9 @@ Run by `scripts/e2e.py`, which taps through the real app on both devices and che
 | 2 | Client discovers and connects | pass | Found in 0.4 s; also by typed address; wrong code refused | pass, found in 0.6 s |
 | 3 | Client calls | pass | Host rings with its camera still off; cancel works | pass |
 | 4 | Accept and reject | pass | | pass |
-| 5 | Both get live audio and video | **video: pass; sound: not judged** | Screenshots of both sides | **video: pass; sound: not judged** |
+| 5 | Both get live audio and video | **video: pass; sound: not judged** | Screenshots of both sides | pass, sound checked by ear |
 | 6 | Switch camera | pass | The other side's picture changes | pass |
-| 7 | Mute | pass (state only) | Shown on both sides; silence itself not heard | pass (state only) |
+| 7 | Mute | pass (state only) | Shown on both sides; silence itself not heard on emulators | pass |
 | 8 | Camera off and on | pass | Camera device closed while off | pass |
 | 9 | Either side ends | pass | Once from each side | pass |
 | 10 | Network disconnects | pass | Noticed after 1 s by the phone that lost Wi-Fi, after 8 s by the other | pass, noticed after 6 s and 12 s |
@@ -52,10 +52,10 @@ Checked by eye: light and dark, landscape during a call, a 320 dp wide screen wi
 - In landscape the call buttons touched each other and the shading at the top covered only part of the width.
 - A long label was cut off in the call controls.
 
-## Still needs real phones
+## Still open
 
-1. **Sound**: hearing each other, echo, volume, earpiece and speaker, muting.
-2. Video quality and smoothness from real cameras; heat and battery in a long call.
+1. Earpiece, loudness and echo in different rooms.
+2. Smoothness, heat and battery in a long call.
 3. Orientation of the picture when a phone is turned sideways.
 4. The two phones on an ordinary router. The hotspot fix leaves that path as it was, and it was tested on emulators only.
 5. Bluetooth and wired headsets.
