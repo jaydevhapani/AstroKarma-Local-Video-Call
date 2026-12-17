@@ -20,7 +20,9 @@ Built for the *Senior React Native Developer – Technical Assignment*.
    If it isn't listed, tap **Type an address instead** and enter the address and code shown on phone A.
 4. Phone B: **Start video call**. Phone A: **Accept**.
 
-Camera and microphone need two real phones. Two emulators work as well (see [Testing](docs/TESTING.md)).
+**New to the app? Read [How to use LocalCall](docs/USER_GUIDE.md)**: the idea behind rooms, each step on both phones, the call controls and what to do when something doesn't work.
+
+Two emulators work as well as two phones (see [Testing](docs/TESTING.md)).
 
 ## Build it
 
@@ -64,6 +66,7 @@ flowchart LR
 
 More detail:
 
+- [How to use the app](docs/USER_GUIDE.md)
 - [Architecture and signaling flow](docs/ARCHITECTURE.md)
 - [Connection handling and lifecycle](docs/CONNECTION_AND_LIFECYCLE.md)
 - [Testing: what was run, and the results](docs/TESTING.md)
