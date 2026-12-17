@@ -75,7 +75,7 @@ export function describeCall(s: Session, cameraUnavailable: boolean, now: number
       ...view,
       status: 'Weak connection',
       tone: 'warning',
-      hint: {icon: 'wifi', text: 'Video may look blurry. Move closer to the router.'},
+      hint: {icon: 'wifi', text: 'Video may look blurry. Move closer to the router or hotspot.'},
     };
   }
   if (connected && !s.peerMicOn) {

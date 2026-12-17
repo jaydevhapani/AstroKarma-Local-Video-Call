@@ -7,6 +7,7 @@ import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import java.net.Inet4Address
+import java.net.InetAddress
 import java.net.NetworkInterface
 import javax.net.SocketFactory
 
@@ -62,13 +63,19 @@ class LocalNetwork(context: Context) {
       ?.map { it.address }?.filterIsInstance<Inet4Address>()
       ?.firstOrNull { !it.isLoopbackAddress }?.hostAddress
 
-  private fun hotspotAddress(): String? = runCatching {
+  /** This phone's own addresses while it provides the hotspot; null when it uses a joined Wi-Fi. */
+  fun hotspotAddresses(): Set<InetAddress>? =
+    if (wifiAddress() != null || hotspotAddress() == null) null else lanAddresses().toSet()
+
+  private fun hotspotAddress(): String? =
+    lanAddresses().filterIsInstance<Inet4Address>().firstOrNull { it.isSiteLocalAddress }?.hostAddress
+
+  private fun lanAddresses(): List<InetAddress> = runCatching {
     NetworkInterface.getNetworkInterfaces().asSequence()
       .filter { it.isUp && !it.isLoopback && LAN_INTERFACE.containsMatchIn(it.name) }
       .flatMap { it.inetAddresses.asSequence() }
-      .filterIsInstance<Inet4Address>()
-      .firstOrNull { it.isSiteLocalAddress }?.hostAddress
-  }.getOrNull()
+      .toList()
+  }.getOrDefault(emptyList())
 
   private companion object {
     /** Wi-Fi, hotspot (names vary by vendor), USB tethering and Ethernet. Never mobile data/VPN. */

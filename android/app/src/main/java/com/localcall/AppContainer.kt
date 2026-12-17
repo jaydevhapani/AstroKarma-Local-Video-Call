@@ -31,7 +31,7 @@ class AppContainer private constructor(private val app: Application) {
     scheduler = scheduler,
     hostSignaling = SignalingServer(scheduler),
     clientSignaling = SignalingClient(scheduler, socketFactory = network::wifiSocketFactory),
-    media = WebRtcEngine(app),
+    media = WebRtcEngine(app, hotspotAddresses = network::hotspotAddresses),
     platform = AndroidPlatform(),
     clientId = installId(),
   )

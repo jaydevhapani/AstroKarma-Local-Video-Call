@@ -54,10 +54,11 @@ class Device:
         raise AssertionError(f"{self.name}: the screen could not be read")
 
     def find(self, key):
-        """By testID, else by exact text or accessibility label."""
+        """By testID, else by exact text or accessibility label. Phones differ in their apostrophes."""
         nodes = self.nodes()
+        plain = lambda text: text.replace("’", "'")
         return next((n for n in nodes if n["id"] == key), None) or next(
-            (n for n in nodes if key in (n["text"], n["label"])), None)
+            (n for n in nodes if plain(key) in (plain(n["text"]), plain(n["label"]))), None)
 
     def wait(self, key, timeout=20):
         end = time.time() + timeout

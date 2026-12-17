@@ -7,6 +7,7 @@ import android.util.Log
 import com.localcall.call.IceState
 import com.localcall.call.MediaEngine
 import com.localcall.call.MediaListener
+import java.net.InetAddress
 import org.webrtc.AudioSource
 import org.webrtc.AudioTrack
 import org.webrtc.Camera2Enumerator
@@ -41,11 +42,14 @@ class WebRtcEngine(
   /** Where the remote video goes. Replaced in tests, which run two engines in one process. */
   private val remoteOutput: org.webrtc.VideoSink = VideoHub.input(VideoSource.REMOTE),
   private val localOutput: org.webrtc.VideoSink = VideoHub.input(VideoSource.LOCAL),
+  /** Addresses to use while this phone provides the hotspot, or null when it doesn't. */
+  private val hotspotAddresses: () -> Set<InetAddress>? = { null },
 ) : MediaEngine {
   private val appContext = context.applicationContext
   private val handler = Handler(HandlerThread("webrtc-engine").apply { start() }.looper)
   private val cameras by lazy { Camera2Enumerator(appContext) }
-  private val factory by lazy(::createFactory)
+  private var currentFactory: PeerConnectionFactory? = null
+  @Volatile private var factoryForHotspot = false
 
   private var listener: MediaListener? = null
   private var peer: PeerConnection? = null
@@ -69,7 +73,17 @@ class WebRtcEngine(
     handler.post(block)
   }
 
-  private fun createFactory(): PeerConnectionFactory {
+  /** The network mode is fixed when a factory is built, so a change needs a new one. */
+  private fun factoryFor(hotspot: Boolean): PeerConnectionFactory {
+    currentFactory?.let {
+      if (factoryForHotspot == hotspot) return it
+      it.dispose()
+    }
+    factoryForHotspot = hotspot
+    return createFactory(hotspot).also { currentFactory = it }
+  }
+
+  private fun createFactory(hotspot: Boolean): PeerConnectionFactory {
     PeerConnectionFactory.initialize(
       PeerConnectionFactory.InitializationOptions.builder(appContext).createInitializationOptions()
     )
@@ -80,6 +94,10 @@ class WebRtcEngine(
     val options = PeerConnectionFactory.Options().apply {
       // Local network only: never offer the mobile-data address.
       networkIgnoreMask = PeerConnectionFactory.Options.ADAPTER_TYPE_CELLULAR
+      // The monitor only accepts networks that Android reports to apps, and a phone's own hotspot
+      // is not one of them. Without it WebRTC reads the interface list and can't recognise mobile
+      // data, so Observer.onIceCandidate filters by address instead.
+      disableNetworkMonitor = hotspot
     }
     return PeerConnectionFactory.builder()
       .setOptions(options)
@@ -95,6 +113,7 @@ class WebRtcEngine(
   override fun start(listener: MediaListener) = onEngineThread {
     release()
     this.listener = listener
+    val factory = factoryFor(hotspot = hotspotAddresses() != null)
     val source = factory.createAudioSource(MediaConstraints()).also { audioSource = it }
     audioTrack = factory.createAudioTrack("audio", source)
     applyMic()
@@ -114,7 +133,7 @@ class WebRtcEngine(
       // Keep finding candidates, so a new Wi-Fi address is picked up mid-call.
       continualGatheringPolicy = PeerConnection.ContinualGatheringPolicy.GATHER_CONTINUALLY
     }
-    peer = factory.createPeerConnection(config, Observer(listener!!))?.apply {
+    peer = currentFactory?.createPeerConnection(config, Observer(listener!!))?.apply {
       audioTrack?.let { addTrack(it, listOf(STREAM_ID)) }
       videoTrack?.let { addTrack(it, listOf(STREAM_ID)) }
     }
@@ -286,9 +305,19 @@ class WebRtcEngine(
   // endregion
   // region WebRTC callbacks (they arrive on WebRTC's own threads)
 
+  /** "candidate:<foundation> <component> <protocol> <priority> <address> <port> typ host ..." */
+  private fun isOnHotspot(candidate: String): Boolean {
+    val address = candidate.split(' ').getOrNull(4) ?: return false
+    // Host candidates carry numeric addresses, so this never looks up a name.
+    val parsed = runCatching { InetAddress.getByName(address) }.getOrNull() ?: return false
+    return hotspotAddresses().orEmpty().contains(parsed)
+  }
+
   private inner class Observer(private val owner: MediaListener) : PeerConnection.Observer {
-    override fun onIceCandidate(candidate: IceCandidate) =
+    override fun onIceCandidate(candidate: IceCandidate) {
+      if (factoryForHotspot && !isOnHotspot(candidate.sdp)) return
       owner.onIceCandidate(candidate.sdpMid, candidate.sdpMLineIndex, candidate.sdp)
+    }
 
     override fun onIceConnectionChange(state: PeerConnection.IceConnectionState) {
       when (state) {

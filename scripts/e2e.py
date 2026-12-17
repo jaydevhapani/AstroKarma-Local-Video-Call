@@ -30,7 +30,7 @@ def app_records_audio(d):
 
 
 def in_call_audio_mode(d):
-    return "MODE_IN_COMMUNICATION" in d.sh("dumpsys audio | grep mAudioModeOwner")
+    return "MODE_IN_COMMUNICATION" in d.sh("dumpsys audio | grep '^ *mAudioModeOwner'")  # Not the history lines.
 
 
 def service_running(d):
@@ -102,11 +102,16 @@ class Suite:
         self.h.tap("accept")
         for d in (self.h, self.c):
             d.wait("screen-in-call")
-            eventually(lambda: self.status(d)[:2].isdigit(), f"{d.name}: call never connected", 20)
+            eventually(lambda: self.connected(d), f"{d.name}: call never connected", 20)
 
     def status(self, d):
         node = d.find("call-status")
         return node["text"] if node is not None else ""
+
+    def connected(self, d):
+        """A running timer, or the weak-network warning that replaces it for a while."""
+        status = self.status(d)
+        return status[:2].isdigit() or status == "Weak connection"
 
     def hang_up(self, d):
         d.tap("end-call")
@@ -189,7 +194,7 @@ class Suite:
         self.shot("06-rear-camera")
         self.c.tap("switch-camera")
         time.sleep(3)
-        assert self.status(self.c)[:2].isdigit()
+        assert self.connected(self.c)
         return "compare 06-rear-camera-host.png with 05-in-call-host.png"
 
     def s07_mute(self):
@@ -233,7 +238,7 @@ class Suite:
         self.c.sh("svc wifi enable")
         for d in (self.h, self.c):
             d.gone("Reconnecting…", 30)
-            eventually(lambda: self.status(d)[:2].isdigit(), f"{d.name}: not back in call")
+            eventually(lambda: self.connected(d), f"{d.name}: not back in call")
         back = time.time() - start
         self.shot("11-recovered")
         # And when it does not come back:

@@ -123,3 +123,5 @@ Only the client makes offers, so both sides can never offer at the same time ("g
 ## ICE without servers
 
 There is no STUN or TURN server, so WebRTC gathers only **host candidates**: the phones' own addresses on the local network. That is enough when the two phones can reach each other directly. Mobile-data addresses are excluded, so a call can't leave the local network. What this rules out is listed in [Known limitations](LIMITATIONS.md).
+
+**When the phone itself is the hotspot**, WebRTC would find no address at all: it only uses networks that Android reports to apps, and a phone's own hotspot isn't one. In that case `WebRtcEngine` switches off WebRTC's network monitor, so it reads the interface list instead, and offers only the candidates whose address belongs to a local interface (`LocalNetwork.hotspotAddresses`). Mobile data is still never offered.
