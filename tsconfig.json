@@ -1,0 +1,9 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "paths": {"@/*": ["./src/*"]},
+    "types": ["jest", "node"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx", "jest/**/*.ts", "jest/**/*.tsx"],
+  "exclude": ["**/node_modules"]
+}

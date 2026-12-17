@@ -1,0 +1,7 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Two phones in reach of each other: teal is the client, amber the host. -->
+    <path android:fillColor="#6FE3DC" android:pathData="M27,48a17,17 0 1,0 34,0a17,17 0 1,0 -34,0" />
+    <path android:fillColor="#FFB454" android:pathData="M47,60a17,17 0 1,0 34,0a17,17 0 1,0 -34,0" />
+    <path android:fillColor="#F2F7F5" android:pathData="M60.36,43.39A17,17 0 0 1 47.64,64.61A17,17 0 0 1 60.36,43.39z" />
+</vector>

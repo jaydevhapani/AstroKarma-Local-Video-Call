@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">LocalCall</string>
+    <string name="channel_status">Room and call status</string>
+    <string name="channel_incoming">Incoming calls</string>
+    <string name="notif_in_call">In a call with %1$s</string>
+    <string name="notif_hosting">Your room is open</string>
+    <string name="notif_in_room">In %1$s’s room</string>
+    <string name="notif_reconnecting">Reconnecting…</string>
+    <string name="notif_return">Tap to return to the call</string>
+    <string name="notif_waiting">Waiting for someone to join</string>
+    <string name="notif_ready">Ready to call</string>
+    <string name="notif_incoming">LocalCall video call</string>
+    <string name="action_end_call">End call</string>
+    <string name="action_stop_hosting">Stop hosting</string>
+    <string name="action_leave">Leave room</string>
+</resources>
